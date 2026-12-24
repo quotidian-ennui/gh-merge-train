@@ -78,6 +78,10 @@ __merge_support_merge_status() {
   gh_pr_view_field mergeStateStatus "$pr_number"
 }
 
+# Called twice from merge_train:
+#   1st pass (force unset): normal update. Dependabot PRs go to the commenter and return.
+#   2nd pass (force="true"): fallback after the 1st pass failed. Dependabot here
+#     fails unless GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW=user, then rebases directly.
 __merge_support_update_branch() {
   local pr_number="$1"
   local is_dependabot="$2"
@@ -92,7 +96,7 @@ __merge_support_update_branch() {
   fi
 
   if [[ "$force_use_merge" == "true" && "$is_dependabot" == "true" ]]; then
-    echo "⚠️ Dependabot clearly isn't working fast enough today; $GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW".
+    echo "⚠️ Dependabot clearly isn't working fast enough today; $GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW."
     if [[ "$GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW" != "user" ]]; then
       return 1
     else
