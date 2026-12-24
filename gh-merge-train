@@ -72,7 +72,6 @@ Flags
 
 env:
   GH_POLL_INTERVAL_SECS              : interval between re-attempts              : [$POLL_INTERVAL_SECS]
-  GH_MERGE_TRAIN_REBASE              : use --rebase to update branch             : [$GH_MERGE_TRAIN_REBASE]
   GH_MERGE_TRAIN_MAX_ATTEMPTS        : how many times to attempt an update       : [$GH_MERGE_TRAIN_MAX_ATTEMPTS]
   GH_MERGE_TRAIN_BOT_LABEL           : optional label to apply to a bot PR.      : [$GH_MERGE_TRAIN_BOT_LABEL]
   GH_MERGE_TRAIN_DEPENDABOT_REBASE   : if 'true' use @dependabot rebase          : [$GH_MERGE_TRAIN_DEPENDABOT_REBASE]

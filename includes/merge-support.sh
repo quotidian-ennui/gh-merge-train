@@ -84,14 +84,18 @@ __merge_support_update_branch() {
   local updateCount=0
   local update_args=()
   local max_retries="$GH_MERGE_TRAIN_MAX_ATTEMPTS"
+  local rebase_only="false"
 
   if [[ "$force_use_merge" == "true" ]]; then
     max_retries=1
   fi
+
   if [[ "$force_use_merge" == "true" && "$is_dependabot" == "true" ]]; then
     echo "⚠️ Dependabot clearly isn't working fast enough today; $GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW".
     if [[ "$GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW" != "user" ]]; then
       return 1
+    else
+      rebase_only="true"
     fi
   fi
   if [[ "$force_use_merge" != "true" && "$is_dependabot" == "true" ]]; then
@@ -100,10 +104,16 @@ __merge_support_update_branch() {
     fi
     return 0
   fi
+
   if [[ "$GH_MERGE_TRAIN_REBASE" == "true" && "$force_use_merge" != "true" ]]; then
     update_args+=("--rebase")
   fi
-
+  if [[ "${#update_args[@]}" == 0 && "$rebase_only" == "true" ]]; then
+    # the length check is actually redundant, since rebase_only requires
+    # force-merge true which means the previous condition should never
+    # fire.
+    update_args+=("--rebase")
+  fi
   #shellcheck disable=SC2145
   echo "ℹ️ Update branch using gh pr update-branch $pr_number ${update_args[@]}"
   while ! gh pr update-branch "$pr_number" "${update_args[@]}"; do
