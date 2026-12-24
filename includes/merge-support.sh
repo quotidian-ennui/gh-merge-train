@@ -89,8 +89,10 @@ __merge_support_update_branch() {
     max_retries=1
   fi
   if [[ "$force_use_merge" == "true" && "$is_dependabot" == "true" ]]; then
-    echo "⚠️ Dependabot clearly isn't working fast enough today; abort".
-    return 1
+    echo "⚠️ Dependabot clearly isn't working fast enough today; $GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW".
+    if [[ "$GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW" != "user" ]]; then
+      return 1
+    fi
   fi
   if [[ "$force_use_merge" != "true" && "$is_dependabot" == "true" ]]; then
     if ! __merge_support_dependabot_commenter "$pr_number"; then
