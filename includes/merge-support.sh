@@ -51,6 +51,7 @@ __merge_support_dependabot_commenter() {
   local pr_number="$1"
   local max_retries=$GH_MERGE_TRAIN_MAX_ATTEMPTS
   local dependabot_comment="@dependabot rebase"
+  local updateCount=0
 
   if [[ "$GH_MERGE_TRAIN_DEPENDABOT_RECREATE" == "true" ]]; then
     dependabot_comment="@dependabot recreate"
@@ -77,6 +78,10 @@ __merge_support_merge_status() {
   gh_pr_view_field mergeStateStatus "$pr_number"
 }
 
+# Called twice from merge_train:
+#   1st pass (force unset): normal update. Dependabot PRs go to the commenter and return.
+#   2nd pass (force="true"): fallback after the 1st pass failed. Dependabot here
+#     fails unless GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW=user, then rebases directly.
 __merge_support_update_branch() {
   local pr_number="$1"
   local is_dependabot="$2"
@@ -84,13 +89,19 @@ __merge_support_update_branch() {
   local updateCount=0
   local update_args=()
   local max_retries="$GH_MERGE_TRAIN_MAX_ATTEMPTS"
+  local rebase_only="false"
 
   if [[ "$force_use_merge" == "true" ]]; then
     max_retries=1
   fi
+
   if [[ "$force_use_merge" == "true" && "$is_dependabot" == "true" ]]; then
-    echo "⚠️ Dependabot clearly isn't working fast enough today; abort".
-    return 1
+    echo "⚠️ Dependabot clearly isn't working fast enough today; $GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW."
+    if [[ "$GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW" != "user" ]]; then
+      return 1
+    else
+      rebase_only="true"
+    fi
   fi
   if [[ "$force_use_merge" != "true" && "$is_dependabot" == "true" ]]; then
     if ! __merge_support_dependabot_commenter "$pr_number"; then
@@ -98,10 +109,10 @@ __merge_support_update_branch() {
     fi
     return 0
   fi
-  if [[ "$GH_MERGE_TRAIN_REBASE" == "true" && "$force_use_merge" != "true" ]]; then
+
+  if [[ "$rebase_only" == "true" || ("$GH_MERGE_TRAIN_REBASE" == "true" && "$force_use_merge" != "true") ]]; then
     update_args+=("--rebase")
   fi
-
   #shellcheck disable=SC2145
   echo "ℹ️ Update branch using gh pr update-branch $pr_number ${update_args[@]}"
   while ! gh pr update-branch "$pr_number" "${update_args[@]}"; do

@@ -24,6 +24,8 @@ readonly GH_MERGE_TRAIN_RETRY_FAILED_JOBS=${GH_MERGE_TRAIN_RETRY_FAILED_JOBS:-fa
 readonly GH_MERGE_TRAIN_CURRENT_BRANCH=${GH_MERGE_TRAIN_CURRENT_BRANCH:-false}
 #shellcheck disable=SC2034
 readonly GH_MERGE_TRAIN_STACK_SUPPORT=${GH_MERGE_TRAIN_STACK_SUPPORT:-false}
+#shellcheck disable=SC2034
+readonly GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW=${GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW:-abort}
 
 #shellcheck disable=SC1091
 source "$BASEDIR/includes/common.sh"
@@ -69,14 +71,15 @@ Flags
   -i, --inputfile file containing a newline separated list of PR url/numbers to process
 
 env:
-  GH_POLL_INTERVAL_SECS             : interval between re-attempts              : [$POLL_INTERVAL_SECS]
-  GH_MERGE_TRAIN_MAX_ATTEMPTS       : how many times to attempt an update       : [$GH_MERGE_TRAIN_MAX_ATTEMPTS]
-  GH_MERGE_TRAIN_BOT_LABEL          : optional label to apply to a bot PR.      : [$GH_MERGE_TRAIN_BOT_LABEL]
-  GH_MERGE_TRAIN_DEPENDABOT_REBASE  : if 'true' use @dependabot rebase          : [$GH_MERGE_TRAIN_DEPENDABOT_REBASE]
-  GH_MERGE_TRAIN_DEPENDABOT_RECREATE: if 'true' use @dependabot recreate        : [$GH_MERGE_TRAIN_DEPENDABOT_RECREATE]
-  GH_MERGE_TRAIN_RETRY_FAILED_JOBS  : Because you have flaky jobs for reasons   : [$GH_MERGE_TRAIN_RETRY_FAILED_JOBS]
-  GH_MERGE_TRAIN_CURRENT_BRANCH     : merge train the current branch if no args : [$GH_MERGE_TRAIN_CURRENT_BRANCH]
-  GH_MERGE_TRAIN_STACK_SUPPORT      : experimental 'gh stack' support           : [$GH_MERGE_TRAIN_STACK_SUPPORT]
+  GH_POLL_INTERVAL_SECS              : interval between re-attempts              : [$POLL_INTERVAL_SECS]
+  GH_MERGE_TRAIN_MAX_ATTEMPTS        : how many times to attempt an update       : [$GH_MERGE_TRAIN_MAX_ATTEMPTS]
+  GH_MERGE_TRAIN_BOT_LABEL           : optional label to apply to a bot PR.      : [$GH_MERGE_TRAIN_BOT_LABEL]
+  GH_MERGE_TRAIN_DEPENDABOT_REBASE   : if 'true' use @dependabot rebase          : [$GH_MERGE_TRAIN_DEPENDABOT_REBASE]
+  GH_MERGE_TRAIN_DEPENDABOT_RECREATE : if 'true' use @dependabot recreate        : [$GH_MERGE_TRAIN_DEPENDABOT_RECREATE]
+  GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW : Do what if dependabot is too slow         : [$GH_MERGE_TRAIN_DEPENDABOT_TOO_SLOW]
+  GH_MERGE_TRAIN_RETRY_FAILED_JOBS   : Because you have flaky jobs for reasons   : [$GH_MERGE_TRAIN_RETRY_FAILED_JOBS]
+  GH_MERGE_TRAIN_CURRENT_BRANCH      : merge train the current branch if no args : [$GH_MERGE_TRAIN_CURRENT_BRANCH]
+  GH_MERGE_TRAIN_STACK_SUPPORT       : experimental 'gh stack' support           : [$GH_MERGE_TRAIN_STACK_SUPPORT]
 EOF
   exit "$exit"
 }
