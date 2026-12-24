@@ -51,6 +51,7 @@ __merge_support_dependabot_commenter() {
   local pr_number="$1"
   local max_retries=$GH_MERGE_TRAIN_MAX_ATTEMPTS
   local dependabot_comment="@dependabot rebase"
+  local updateCount=0
 
   if [[ "$GH_MERGE_TRAIN_DEPENDABOT_RECREATE" == "true" ]]; then
     dependabot_comment="@dependabot recreate"
@@ -105,13 +106,7 @@ __merge_support_update_branch() {
     return 0
   fi
 
-  if [[ "$GH_MERGE_TRAIN_REBASE" == "true" && "$force_use_merge" != "true" ]]; then
-    update_args+=("--rebase")
-  fi
-  if [[ "${#update_args[@]}" == 0 && "$rebase_only" == "true" ]]; then
-    # the length check is actually redundant, since rebase_only requires
-    # force-merge true which means the previous condition should never
-    # fire.
+  if [[ "$rebase_only" == "true" || ("$GH_MERGE_TRAIN_REBASE" == "true" && "$force_use_merge" != "true") ]]; then
     update_args+=("--rebase")
   fi
   #shellcheck disable=SC2145
